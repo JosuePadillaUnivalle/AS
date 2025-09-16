@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#87CEEB"
+    tools:context=".MainActivity">
+
+    <!-- Pantalla de inicio -->
+    <FrameLayout
+        android:id="@+id/startScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Fondo animado con burbujas -->
+        <com.example.as.AnimatedBackgroundView
+            android:id="@+id/animatedBackground"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Contenido principal -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp">
+
+                <!-- Título principal con efectos -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🫧 BURBUJAS 🫧"
+                    android:textSize="56sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginTop="40dp"
+                    android:layout_marginBottom="20dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="4"
+                    android:shadowDy="4"
+                    android:shadowRadius="8"
+                    android:letterSpacing="0.1" />
+
+                <!-- Subtítulo -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="¡Aventura Acuática!"
+                    android:textSize="20sp"
+                    android:textStyle="italic"
+                    android:textColor="#E3F2FD"
+                    android:layout_marginBottom="40dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="2"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+                <!-- Instrucciones -->
+                <!-- Estado del usuario -->
+                <TextView
+                    android:id="@+id/userStatusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#4CAF50"
+                    android:gravity="center"
+                    android:layout_marginBottom="20dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="2"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="¡Toca las burbujas verdes y amarillas!\nEvita las rojas que te quitan puntos"
+                    android:textSize="18sp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"
+                    android:layout_marginBottom="50dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="2"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
+                    android:lineSpacingExtra="4dp" />
+
+                <!-- Botón de jugar con efectos -->
+                <Button
+                    android:id="@+id/playButton"
+                    android:layout_width="280dp"
+                    android:layout_height="90dp"
+                    android:text="🎮 JUGAR 🎮"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_selector"
+                    android:textColor="#FFFFFF"
+                    android:elevation="12dp"
+                    android:layout_marginBottom="20dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="0"
+                    android:shadowDy="4"
+                    android:shadowRadius="8" />
+
+                <!-- Botón de tabla de clasificación -->
+                <Button
+                    android:id="@+id/leaderboardButton"
+                    android:layout_width="280dp"
+                    android:layout_height="60dp"
+                    android:text="🏆 TABLA DE CLASIFICACIÓN"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_register_selector"
+                    android:textColor="#FFFFFF"
+                    android:elevation="8dp"
+                    android:layout_marginBottom="20dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+                <!-- Botón de logout -->
+                <Button
+                    android:id="@+id/logoutButton"
+                    android:layout_width="280dp"
+                    android:layout_height="60dp"
+                    android:text="🚪 CERRAR SESIÓN"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_logout_selector"
+                    android:textColor="#FFFFFF"
+                    android:elevation="8dp"
+                    android:layout_marginBottom="30dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+                <!-- Panel de información de burbujas -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="#80000000"
+                    android:padding="20dp"
+                    android:elevation="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="💡 Tipos de Burbujas"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFD700"
+                        android:layout_gravity="center"
+                        android:layout_marginBottom="20dp"
+                        android:shadowColor="#000000"
+                        android:shadowDx="1"
+                        android:shadowDy="1"
+                        android:shadowRadius="2" />
+
+                    <!-- Burbuja verde -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_bubble_good"
+                            android:layout_marginEnd="16dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Verdes: +10 puntos"
+                            android:textSize="16sp"
+                            android:textColor="#4CAF50"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Velocidad normal"
+                            android:textSize="14sp"
+                            android:textColor="#A5D6A7"
+                            android:textStyle="italic" />
+
+                    </LinearLayout>
+
+                    <!-- Burbuja roja -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_bubble_trap"
+                            android:layout_marginEnd="16dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Rojas: -5 puntos"
+                            android:textSize="16sp"
+                            android:textColor="#F44336"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="¡BLOQUEAN!"
+                            android:textSize="14sp"
+                            android:textColor="#FFCDD2"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <!-- Burbuja amarilla -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_bubble_special"
+                            android:layout_marginEnd="16dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Amarillas: +25 puntos"
+                            android:textSize="16sp"
+                            android:textColor="#FFC107"
+                            android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+                            android:text="¡SÚPER RÁPIDAS!"
+                            android:textSize="14sp"
+                            android:textColor="#FFF176"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <!-- Espaciado final -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp" />
+
+                </LinearLayout>
+
+                <!-- Espaciado inferior -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp" />
+
+            </LinearLayout>
+
+        </ScrollView>
+
+    </FrameLayout>
+
+    <!-- Pantalla del juego -->
+    <LinearLayout
+        android:id="@+id/gameScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Canvas para dibujar las burbujas -->
+        <com.example.as.BubbleGameView
+            android:id="@+id/bubbleGameView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Panel de información del juego -->
+        <LinearLayout
+            android:id="@+id/gameInfoLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/game_panel_background"
+            android:elevation="12dp">
+
+            <!-- Información del juego -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/scoreText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="💎 PUNTUACIÓN: 0"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#4CAF50"
+                android:shadowColor="#000000"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="2" />
+
+            <TextView
+                android:id="@+id/timerText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="⏰ TIEMPO: 30"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#2196F3"
+                android:gravity="center"
+                android:shadowColor="#000000"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="2" />
+
+            </LinearLayout>
+
+            <!-- Estado del juego -->
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🎯 ¡TOCA LAS BURBUJAS!"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFC107"
+                android:gravity="center"
+                android:layout_marginBottom="16dp"
+                android:shadowColor="#000000"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="2" />
+
+            <!-- Botones de control -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <Button
+                    android:id="@+id/pauseButton"
+                    android:layout_width="0dp"
+                    android:layout_height="60dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:text="⏸️ PAUSAR"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_pause_selector"
+                    android:textColor="#FFFFFF"
+                    android:elevation="8dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+                <Button
+                    android:id="@+id/restartButton"
+                    android:layout_width="0dp"
+                    android:layout_height="60dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="🔄 REINICIAR"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_restart_selector"
+                    android:textColor="#FFFFFF"
+                    android:elevation="8dp"
+                    android:shadowColor="#000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="4" />
+
+            </LinearLayout>
+            
+            <!-- Botón de logout en el juego -->
+            <Button
+                android:id="@+id/logoutGameButton"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="🚪 CERRAR SESIÓN"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:background="@drawable/button_logout_selector"
+                android:textColor="#FFFFFF"
+                android:elevation="6dp"
+                android:layout_marginTop="12dp"
+                android:shadowColor="#000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="2" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
