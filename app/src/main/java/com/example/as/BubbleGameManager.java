@@ -1,5 +1,10 @@
 package com.example.as;
 
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import java.util.ArrayList;
@@ -34,6 +39,11 @@ public class BubbleGameManager {
     private BubbleGameView gameView;
     private GameEventListener listener;
     private GameState gameState;
+    private Context context;
+    
+    // JobScheduler para notificaciones
+    private JobScheduler jobScheduler;
+    private static final int JOB_ID = 1001;
     
     // Variables del juego
     private int score;
@@ -63,11 +73,15 @@ public class BubbleGameManager {
     private java.util.concurrent.ScheduledFuture<?> bubbleGenerationTask;
     private java.util.concurrent.ScheduledFuture<?> timerTask;
     
-    public BubbleGameManager(BubbleGameView gameView, GameEventListener listener) {
+    public BubbleGameManager(BubbleGameView gameView, GameEventListener listener, Context context) {
         this.gameView = gameView;
         this.listener = listener;
+        this.context = context;
         this.gameState = GameState.WAITING;
         this.random = new Random();
+        
+        // Inicializar JobScheduler
+        this.jobScheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         
         // Inicializar executors para diferentes tareas
         this.bubbleExecutor = Executors.newFixedThreadPool(10); // Pool para burbujas
@@ -82,6 +96,32 @@ public class BubbleGameManager {
         
         // Configurar el runnable de actualización del juego
         setupGameUpdateRunnable();
+    }
+    
+    /**
+     * Programa las notificaciones cada 2 minutos usando JobScheduler
+     */
+    private void scheduleNotifications() {
+        if (jobScheduler != null) {
+            // Cancelar trabajos existentes primero
+            jobScheduler.cancel(JOB_ID);
+            
+            // Crear JobInfo para notificaciones periódicas
+            JobInfo jobInfo = new JobInfo.Builder(JOB_ID, new ComponentName(context, NotificationJobService.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_NONE)
+                .setPersisted(true)
+                .setPeriodic(2 * 60 * 1000) // 2 minutos
+                .build();
+            
+            // Programar el trabajo
+            int result = jobScheduler.schedule(jobInfo);
+            
+            if (result == JobScheduler.RESULT_SUCCESS) {
+                android.util.Log.d("BubbleGame", "JobScheduler programado para 2 minutos");
+            } else {
+                android.util.Log.e("BubbleGame", "Error al programar JobScheduler");
+            }
+        }
     }
     
     /**
@@ -220,6 +260,9 @@ public class BubbleGameManager {
             // Iniciar actualización del juego
             gameUpdateTask = gameExecutor.schedule(gameUpdateRunnable, 0, TimeUnit.MILLISECONDS);
             
+            // Programar notificaciones
+            scheduleNotifications();
+            
             if (listener != null) {
                 listener.onStatusChanged("¡Juego iniciado! ¡Reflejos rápidos! Toca verdes y amarillas, evita las rojas!");
             }
@@ -242,6 +285,10 @@ public class BubbleGameManager {
             }
             
             stopBubbleGeneration();
+            
+            // Enviar broadcast de pausa
+            sendGamePausedBroadcast();
+            
             if (listener != null) {
                 listener.onStatusChanged("Juego pausado");
             }
@@ -273,6 +320,15 @@ public class BubbleGameManager {
         }
         
         stopBubbleGeneration();
+        
+        // Cancelar JobScheduler
+        if (jobScheduler != null) {
+            jobScheduler.cancel(JOB_ID);
+            android.util.Log.d("BubbleGame", "JobScheduler cancelado");
+        }
+        
+        // Enviar broadcast de fin de juego
+        sendGameEndedBroadcast(score);
         
         if (listener != null) {
             listener.onGameEnded(score);
@@ -378,6 +434,31 @@ public class BubbleGameManager {
             }
         }, 1, 1, TimeUnit.SECONDS);
     }
+    
+    /**
+     * Envía broadcast cuando el juego se pausa
+     */
+    private void sendGamePausedBroadcast() {
+        if (context != null) {
+            Intent intent = new Intent(GameBroadcastReceiver.ACTION_GAME_PAUSED);
+            context.sendBroadcast(intent);
+            android.util.Log.d("BubbleGame", "Broadcast GAME_PAUSED enviado");
+        } else {
+            android.util.Log.e("BubbleGame", "Context es null, no se puede enviar broadcast");
+        }
+    }
+    
+    /**
+     * Envía broadcast cuando el juego termina
+     */
+    private void sendGameEndedBroadcast(int finalScore) {
+        if (context != null) {
+            Intent intent = new Intent(GameBroadcastReceiver.ACTION_GAME_ENDED);
+            intent.putExtra(GameBroadcastReceiver.EXTRA_SCORE, finalScore);
+            context.sendBroadcast(intent);
+        }
+    }
+    
     
     /**
      * Libera recursos

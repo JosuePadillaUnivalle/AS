@@ -1,6 +1,9 @@
 package com.example.as;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
@@ -43,6 +46,9 @@ public class MainActivity extends AppCompatActivity implements BubbleGameManager
     // Gestor de puntuaciones
     private ScoreManager scoreManager;
     
+    // Receptor de broadcasts para notificaciones
+    private BroadcastReceiver gameBroadcastReceiver;
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -65,9 +71,13 @@ public class MainActivity extends AppCompatActivity implements BubbleGameManager
         
         // Inicializar componentes
         initializeViews();
+        setupBroadcastReceiver(); // Mover antes del setupGameManager
         setupGameManager();
         setupButtons();
         updateUserStatus();
+        
+        // Log de confirmación
+        android.util.Log.d("MainActivity", "=== MainActivity onCreate completado ===");
     }
     
     /**
@@ -94,7 +104,41 @@ public class MainActivity extends AppCompatActivity implements BubbleGameManager
      * Configura el gestor del juego
      */
     private void setupGameManager() {
-        gameManager = new BubbleGameManager(bubbleGameView, this);
+        gameManager = new BubbleGameManager(bubbleGameView, this, this);
+    }
+    
+    /**
+     * Configura el receptor de broadcasts para notificaciones
+     */
+    private void setupBroadcastReceiver() {
+        try {
+            gameBroadcastReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    String action = intent.getAction();
+                    android.util.Log.d("MainActivity", "Broadcast recibido: " + action);
+                    
+                    if ("com.example.as.GAME_PAUSED".equals(action)) {
+                        showPauseNotification();
+                    } else if ("com.example.as.GAME_ENDED".equals(action)) {
+                        int score = intent.getIntExtra("score", 0);
+                        showGameEndNotification(score);
+                    }
+                }
+            };
+            
+            // Registrar el receptor
+            IntentFilter filter = new IntentFilter();
+            filter.addAction("com.example.as.GAME_PAUSED");
+            filter.addAction("com.example.as.GAME_ENDED");
+            registerReceiver(gameBroadcastReceiver, filter);
+            
+            android.util.Log.d("MainActivity", "BroadcastReceiver registrado exitosamente");
+            android.util.Log.d("MainActivity", "Escuchando acciones: com.example.as.GAME_PAUSED, com.example.as.GAME_ENDED");
+            android.util.Log.d("MainActivity", "gameBroadcastReceiver != null: " + (gameBroadcastReceiver != null));
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "Error al registrar BroadcastReceiver: " + e.getMessage());
+        }
     }
     
     /**
@@ -163,6 +207,114 @@ public class MainActivity extends AppCompatActivity implements BubbleGameManager
         gameManager.resetGame();
         gameManager.startGame();
     }
+    
+    
+    
+    /**
+     * Muestra notificación de pausa
+     */
+    private void showPauseNotification() {
+        android.util.Log.d("MainActivity", "=== INICIANDO showPauseNotification() ===");
+        android.util.Log.d("MainActivity", "Mostrando notificación de pausa");
+        
+        // Crear canal de notificaciones
+        createNotificationChannel();
+        
+        // Intent para abrir la aplicación
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        
+        android.app.PendingIntent pendingIntent = android.app.PendingIntent.getActivity(
+            this,
+            0,
+            intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+        );
+        
+        // Crear la notificación
+        androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(this, "bubble_game_notifications")
+            .setSmallIcon(android.R.drawable.ic_media_pause)
+            .setContentTitle("¡Juego pausado!")
+            .setContentText("¡Juego pausado! Presiona 'Reanudar' para continuar")
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setDefaults(androidx.core.app.NotificationCompat.DEFAULT_ALL)
+            .setVibrate(new long[]{0, 1000, 500, 1000});
+        
+        // Mostrar la notificación
+        android.app.NotificationManager notificationManager = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager != null) {
+            notificationManager.notify(2, builder.build());
+            android.util.Log.d("MainActivity", "Notificación de pausa mostrada exitosamente");
+            android.util.Log.d("MainActivity", "=== FIN showPauseNotification() ===");
+        } else {
+            android.util.Log.e("MainActivity", "NotificationManager es null en showPauseNotification");
+        }
+    }
+    
+    /**
+     * Muestra notificación de fin de juego
+     */
+    private void showGameEndNotification(int score) {
+        android.util.Log.d("MainActivity", "Mostrando notificación de fin con puntuación: " + score);
+        
+        // Crear canal de notificaciones
+        createNotificationChannel();
+        
+        // Intent para abrir la aplicación
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        
+        android.app.PendingIntent pendingIntent = android.app.PendingIntent.getActivity(
+            this,
+            0,
+            intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+        );
+        
+        // Crear la notificación
+        androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(this, "bubble_game_notifications")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("¡Partida terminada!")
+            .setContentText("¡Partida terminada! Puntuación guardada: " + score + " puntos")
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setDefaults(androidx.core.app.NotificationCompat.DEFAULT_ALL)
+            .setVibrate(new long[]{0, 1000, 500, 1000});
+        
+        // Mostrar la notificación
+        android.app.NotificationManager notificationManager = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager != null) {
+            notificationManager.notify(2, builder.build());
+            android.util.Log.d("MainActivity", "Notificación de fin mostrada");
+        }
+    }
+    
+    /**
+     * Crea el canal de notificaciones
+     */
+    private void createNotificationChannel() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            android.app.NotificationChannel channel = new android.app.NotificationChannel(
+                "bubble_game_notifications",
+                "Bubble Game Notifications",
+                android.app.NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setDescription("Notificaciones del juego de burbujas");
+            channel.enableLights(true);
+            channel.enableVibration(true);
+            
+            android.app.NotificationManager notificationManager = getSystemService(android.app.NotificationManager.class);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+    }
+    
     
     /**
      * Va a la pantalla de login
@@ -366,6 +518,16 @@ public class MainActivity extends AppCompatActivity implements BubbleGameManager
         // Limpiar recursos del juego
         if (gameManager != null) {
             gameManager.cleanup();
+        }
+        
+        // Desregistrar el receptor de broadcasts
+        try {
+            if (gameBroadcastReceiver != null) {
+                unregisterReceiver(gameBroadcastReceiver);
+                android.util.Log.d("MainActivity", "BroadcastReceiver desregistrado");
+            }
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "Error al desregistrar BroadcastReceiver: " + e.getMessage());
         }
     }
     
